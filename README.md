@@ -3,8 +3,7 @@
 Course project for Dr. Sohail Iqbal. This repository contains the PHP and JavaScript prototype. Use fictional data.
 
 ## Problem and audience
-
-Grade 9–10 learners with limited laboratory access need practice manipulating variables and explaining observations. Teachers need a record of each learner’s predictions, trials and reflections.
+SciPlus is an AI-powered adaptive virtual science laboratory designed for students in Grades 6–12. The current prototype focuses on Grades 9–10, demonstrating the platform's core functionality through interactive Physics and Chemistry simulations, personalized learning pathways, AI-supported tutoring, and formative assessments. The broader vision is to expand the platform across Grades 6–12, providing curriculum-aligned, accessible, and differentiated science education that accommodates diverse learning abilities, learning speeds, and resource availability.
 
 ## Environment and approach
 
