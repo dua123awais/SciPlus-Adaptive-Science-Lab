@@ -85,6 +85,177 @@ The 86.1% result applies only to the original classifier. The retrieval rules, m
 Chrome documentation: https://developer.chrome.com/docs/ai/prompt-api and https://developer.chrome.com/docs/ai/get-started
 
 For the existing SciPlus installation, back up index.html and any previous sciguide.js or tutor.js privately. Copy only public/sciguide.js, public/tutor.js and then public/index.html into htdocs. Keep the existing api.php, config.php and media. Refresh with Ctrl+F5. Never publish the private server configuration.
+## Application Features and User Access Guide
+
+### Live Application
+
+Access SciPlus here:
+https://scipluslab.page.gd/
+
+SciPlus provides separate student and teacher dashboards
+with role-based access and database-supported progress tracking.
+
+### 1. Teacher Login
+
+1. Open the live application.
+2. Enter the username `teacher`.
+3. Enter the teacher password provided privately by the project team.
+4. Click **Sign in**.
+5. Access the Teacher Dashboard.
+
+Teacher credentials are configured during installation and
+are kept private for security purposes.
+
+### 2. Creating a Classroom
+
+1. Sign in using the teacher account.
+2. Click **My classroom**.
+3. Select Grade 9 or Grade 10.
+4. Click **Create classroom**.
+5. Copy the generated class code.
+6. Share the class code with students.
+7. Assign the relevant science lesson.
+
+### 3. Student Account Registration
+
+1. Open the live application.
+2. Click **New student**.
+3. Choose a unique username or nickname.
+4. Create a password containing at least 10 characters.
+5. Enter the class code provided by the teacher.
+6. Click **Create student account**.
+7. Access the Student Dashboard.
+
+Usernames must contain 3–30 letters, numbers or
+underscores and begin with a letter.
+
+### 4. Returning Student Login
+
+1. Open the live application.
+2. Enter the registered username and password.
+3. Click **Sign in**.
+4. Resume learning and review saved progress.
+
+A class code is not required for subsequent logins.
+
+## Student Dashboard
+
+The Student Dashboard supports independent and
+personalized science learning.
+
+Students can:
+
+- Access Physics and Chemistry learning modules.
+- View assigned lessons.
+- Complete diagnostic assessments.
+- Receive recommended learning videos.
+- Select from five instructional levels.
+- Perform interactive virtual experiments.
+- Manipulate scientific variables.
+- Record predictions and experimental observations.
+- Receive AI-supported instructional guidance.
+- Generate additional practice questions.
+- Complete formative assessments.
+- Review assessment scores and learning progress.
+- Access teacher feedback.
+- Submit scientific explanations and reflections.
+
+## Teacher Dashboard
+
+The Teacher Dashboard supports classroom management,
+learning analytics and individualized instructional support.
+
+Teachers can:
+
+- Create and manage virtual classrooms.
+- Generate classroom access codes.
+- Assign science lessons.
+- Monitor enrolled students.
+- Review individual student progress.
+- View diagnostic and practice scores.
+- Monitor experimental trials.
+- Review student explanations and reflections.
+- Provide individualized feedback.
+- Identify learners requiring additional support.
+- Preview instructional videos and simulations.
+
+### Learning Analytics
+
+The Teacher Dashboard displays:
+
+- Total number of classrooms.
+- Total number of learners.
+- Mean assessment score.
+- Number of learners scoring below 3 out of 5.
+- Individual diagnostic and assessment performance.
+- Experimental participation and recorded trials.
+
+## Adaptive Learning Pathway
+
+Each science module provides five instructional levels.
+
+| Diagnostic Score | Recommended Level |
+|---|---|
+| 0/5 | Beginner |
+| 1/5 | Guided |
+| 2/5 | Intermediate |
+| 3/5 | Advanced |
+| 4–5/5 | Fast Learner |
+
+Students may override the recommended level according
+to their individual learning preferences.
+
+Video recommendations use predefined decision rules.
+The machine learning classifier operates separately
+within the instructional tutoring component.
+
+## Interactive Learning Cycle
+
+Students progress through six instructional stages.
+
+| Stage | Learning Activity |
+|---|---|
+| Learn | Watch differentiated instructional videos |
+| Predict | Formulate scientific predictions |
+| Experiment | Manipulate variables and observe outcomes |
+| Explain | Construct scientific explanations |
+| Assess | Complete formative assessments |
+| Reflect | Evaluate understanding and learning experiences |
+
+## AI-Supported Learning Features
+
+SciPlus integrates the following instructional capabilities:
+
+- Machine learning-based question classification.
+- Personalized scientific guidance.
+- Socratic questioning.
+- Rule-based misconception identification.
+- Adaptive instructional scaffolding.
+- Automatically generated numerical practice questions.
+- Retrieval of relevant science lesson content.
+- Optional retrieval-augmented generative explanations
+  on compatible devices.
+
+The core instructional features remain available when
+the optional on-device generative AI model is unavailable.
+
+## Instructions for Evaluators
+
+To evaluate both dashboards simultaneously:
+
+1. Open the teacher account in a regular browser window.
+2. Create a classroom and copy its class code.
+3. Open a separate Incognito or Private browser window.
+4. Register a student using the generated class code.
+5. Complete a diagnostic assessment and experiment.
+6. Return to the Teacher Dashboard and click Refresh.
+7. Review the student's progress and provide feedback.
+8. Refresh the Student Dashboard to verify feedback delivery.
+
+Please use fictional student information during evaluation.
+
+Teacher login credentials will be shared privately
+with the instructor upon request.
 
 ## Demo checks
 The December update shows the last two trials during Explain, disables invalid trial recording and omits inactive gas controls from new liquid and ice readings. It skips misconception flags for several common negations and declines selected unrelated topics. These are limited language rules. They do not establish correctness, and other false positives or missed misconceptions are possible. The classifier evaluation is unchanged. Model preparation and response generation have separate timeout limits. Real on-device generation still needs verification on supported hardware.
