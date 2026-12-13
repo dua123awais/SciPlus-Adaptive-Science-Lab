@@ -1,0 +1,92 @@
+# SciPlus | Adaptive Science Lab
+
+Course project for Dr. Sohail Iqbal. This repository contains the PHP and JavaScript prototype. Use fictional data.
+
+## Problem and audience
+
+Grade 9–10 learners with limited laboratory access need practice manipulating variables and explaining observations. Teachers need a record of each learner’s predictions, trials and reflections.
+
+## Environment and approach
+
+The project uses two custom browser simulations. The Venturi tube assumes steady, ideal incompressible flow at equal elevation. The water model illustrates phase changes at atmospheric pressure. A separate ideal gas calculation uses PV = nRT. The particle motion is illustrative.
+
+Each module has 5 diagnostic items, 10 practice items, 5 independent questions and 5 silent clips. The diagnostic counts correct answers and selects video index min(score, 4). Scores 0, 1, 2, 3 and 4–5 map to Beginner, Guided, Intermediate, Advanced and Fast learner. Students can override the recommendation. This is a fixed rule. The trained SciGuide classifier described below handles free-text questions separately.
+
+## Installation
+
+1. Install the software listed in requirements.txt. Create a fresh empty MySQL or MariaDB database and a dedicated local user with permission to create tables, read and write in that database.
+2. In the repository folder run `php configure.php` in a private terminal. Enter local database details. Input is visible. Save the generated teacher password privately. Never commit public/config.php or record this step.
+3. Run `php -S 127.0.0.1:8000 -t public`. Open http://127.0.0.1:8000 in a browser. Tables are created automatically.
+4. Sign in as `teacher`, select My classroom, create a class and assign Physics. In a private browser window choose New student, use a fictional nickname and a new password of at least 10 characters. Try an incorrect class code first, then the correct one.
+5. Complete the diagnostic, watch the recommended lesson, record a trial and submit an explanation. Refresh the teacher dashboard, review the student and send feedback. Reload the student dashboard to check persistence. Stop the local server with Ctrl+C.
+
+## Files
+
+- public/index.html contains the dashboards, simulation equations, adaptive rules and question banks.
+- public/api.php handles sessions, registration, database tables and saved work.
+- The first digit of each media file indicates Physics (0) or Chemistry (1). The second is the level index. MP4 and WebM provide video playback. JPEG sheets provide fallback frames.
+
+## AI approach and evaluation
+
+SciGuide classifies short English questions and retrieves a prepared science prompt. In Experiment, type a question and select **Find a hint**. The same control appears in Explain. The browser runs the model locally. This is supervised NLP classification with prepared feedback. The classifier itself does not generate new text. An optional browser model supports generation as described below. Video selection is a separate score rule.
+
+We chose multinomial Naive Bayes because a small labelled collection can be represented by word counts, each prediction can be explained from those counts, and the trained parameters fit in a small browser script. No model server, paid API or GPU is needed. The trade-off is that word order and context are lost.
+
+### Data and reproducibility
+
+SciPlus Question Set v1 consists of 96 synthetic English examples created with OpenAI assistance for this prototype, distributed under the repository rights notice. No student records were used. Each category has 10 training examples and 6 separate test examples. Each training line in questions.txt contains a label, baseline keywords and examples separated by vertical bars. Each test.txt line contains a label followed by examples. Both sets were written in the same development session. Test labels have no independent expert validation.
+
+Run `python evaluate.py` from this folder using Python 3.9 or later. On Windows use `py evaluate.py`. No Python packages are required. The script trains on questions.txt, writes public/sciguide.js from the learned weights and predict.js, and evaluates test.txt. It prints scores and errors and writes results.csv. To add a live terminal example, run `python evaluate.py "Why did the gauge reading fall?"`.
+
+Both methods lowercase text, extract English letter sequences and remove a fixed list of common words. The baseline counts distinct matching keywords per class. The model uses 134 training vocabulary terms, equal class priors and add-one smoothing. For each known question word, add the log of (its class count + 1) divided inside the logarithm by (total word count in that class + 134). The largest sum wins. Unknown words contribute zero. Ties including no evidence return other. The browser uses the same weights. The interface maps the predicted category to a fixed hint or clarification request.
+
+### Results
+
+Accuracy is the fraction of questions assigned the intended category. Both systems were evaluated on the same 36 questions. Counts below show correct predictions.
+
+| Expected topic | Keywords | Naive Bayes |
+|---|---:|---:|
+| Flow speed | 3/6 | 6/6 |
+| Static pressure | 3/6 | 5/6 |
+| State changes | 3/6 | 6/6 |
+| Particle motion | 1/6 | 4/6 |
+| Gas law | 3/6 | 5/6 |
+| Other | 5/6 | 5/6 |
+| Overall | 18/36 (50.0%) | 31/36 (86.1%) |
+
+The model correctly routed 13 additional questions, a gain of 36.1 percentage points. The baseline missed “Why did the gauge reading fall?” because none of its pressure terms matched. The model learned from related gauge examples. “What is the arrangement in a crystal?” was labelled particle motion but both systems returned other. The training vocabulary has “arranged” and no “crystal”. In another error, a question about ear pressure on a plane received gas-law guidance. See results.csv for all five model errors.
+
+These scores measure agreement with synthetic labels. They cannot establish improved learning, quality of video recommendations or performance on actual students. Collect consented, anonymized questions, have independent educators label them and compare on a new set before claiming classroom performance. Add paraphrases and an uncertainty threshold for ambiguous prompts. Scores are computed in the browser, so use this system for low-stakes demonstrations only.
+
+### Verification
+
+A fresh local installation with PHP 8.4, MariaDB 11.8 and Chromium passed teacher login, class creation, assignment, separate student registration, diagnostic submission and teacher feedback retrieval. Browser predictions matched the Python predictions on all 36 test questions. The hosted update requires a separate upload and check.
+
+## Team contributions and credits
+
+| Team member | Completed according to team | Planned |
+|---|---|---|
+| Dua Awais | Built the application and prepared the repository files with AI assistance | Prepare the presentation |
+| Asim Farooq | — | Upload the project to GitHub and verify the public repository |
+| Khazima Gul | — | Produce the YouTube demonstration |
+ 
+Every team member must speak in the video and understand the implementation. Update this record once the remaining tasks are completed.
+
+OpenAI ChatGPT and Codex assisted with software development, the classifier, synthetic questions, evaluation, documentation, media and testing. The science simulations use the continuity equation, Bernoulli’s equation and ideal gas law. The clips were rendered using Python, Pillow and FFmpeg with DejaVu Sans. The application uses PHP, PDO and MySQL-compatible storage. No external student dataset or pretrained language model was used for the classifier.
+
+## Lab Coach extension
+
+Choose Experiment. In Explore your reasoning, try “I think water slows down in a narrower pipe.” Select Check my idea. This guided mode uses four explicit patterns for possible misconceptions, a prepared Socratic question and support selected from the latest diagnostic. The formula practice generator varies numerical values, adjusts difficulty and gives staged feedback. It runs without a language model.
+
+The optional Ask on-device AI button uses Chrome’s Prompt API on compatible devices. The first use may download a large model. If unavailable, use guided mode. For generation, tutor.js retrieves one of five short project-authored English lesson cards using subject filtering, word overlap and a classifier vote or a matched misconception rule. The browser sends that passage, current valid experiment reading when available, support level and question to the local model. This is a small retrieval-augmented prototype. There is no external textbook index or verified curriculum mapping. Outputs can hallucinate. A displayed source is the input passage, not proof of correctness.
+
+The 86.1% result applies only to the original classifier. The retrieval rules, misconception detection, adaptive questions and generated explanations have no measured accuracy. Guided behavior was tested locally. The model interface was exercised using a test double, so real Gemini Nano output requires testing on compatible hardware. Use only fictional examples for the demo.
+
+Chrome documentation: https://developer.chrome.com/docs/ai/prompt-api and https://developer.chrome.com/docs/ai/get-started
+
+For the existing SciPlus installation, back up index.html and any previous sciguide.js or tutor.js privately. Copy only public/sciguide.js, public/tutor.js and then public/index.html into htdocs. Keep the existing api.php, config.php and media. Refresh with Ctrl+F5. Never publish the private server configuration.
+
+## Demo checks
+The December update shows the last two trials during Explain, disables invalid trial recording and omits inactive gas controls from new liquid and ice readings. It skips misconception flags for several common negations and declines selected unrelated topics. These are limited language rules. They do not establish correctness, and other false positives or missed misconceptions are possible. The classifier evaluation is unchanged. Model preparation and response generation have separate timeout limits. Real on-device generation still needs verification on supported hardware.
+
+To update an existing installation, back up the three frontend files privately, then replace sciguide.js, tutor.js and index.html together. Leave the private configuration, database, API and media unchanged.

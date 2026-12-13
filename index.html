@@ -1,0 +1,189 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SciPlus • Adaptive Science Lab</title>
+<style>header button[hidden]{display:none}
+*{box-sizing:border-box}body{margin:0;background:#f5f8f6;color:#183632;font:16px/1.5 Arial,sans-serif}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:white;border-bottom:1px solid #dbe6df;padding:15px max(4%,(100% - 1160px)/2)}strong{font-size:25px;letter-spacing:-1px;color:#166534;margin-right:auto}strong i{display:inline-grid;place-items:center;width:39px;height:39px;background:#166534;color:#aff6bb;border-radius:13px;font-style:normal}main{width:92%;max-width:1160px;margin:28px auto}button,select,input,textarea{font:inherit;border:1px solid #d5e3da;background:white;color:inherit;padding:10px 15px;border-radius:11px;max-width:100%}button,select{cursor:pointer}button:hover{border-color:#198355;background:#ebfaf0}button.on,.on:hover{background:#166534;color:white;border-color:#166534}small{font-size:13px;color:#537069}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1.3px;margin:5px 0}h2{font-size:20px;margin:0 0 14px}p{margin:7px 0 16px}nav{margin:20px 0}nav button{border:none;background:transparent}.grid{display:grid;grid-template-columns:2.2fr 1fr;gap:18px}section{background:white;padding:22px;border:1px solid #dfe9e2;border-radius:20px;box-shadow:0 4px 12px #16372e05;margin-bottom:17px;min-width:0}canvas,video{width:100%;display:block;border-radius:15px;background:#092f31}canvas{aspect-ratio:2/1}label{display:block;margin:17px 0}output{float:right;color:#166534;font-weight:bold}input[type=range],textarea{width:100%;padding:0;accent-color:#15804f}textarea{padding:12px;min-height:110px}.info{padding:15px;background:#e9f8ed;border-radius:12px;margin:14px 0}.metrics{display:flex;gap:8px;margin:15px 0}.metrics div{background:#f2f7f5;flex:1;padding:12px;border-radius:12px}.metrics b{display:block;font-size:20px}.tag{color:#166534;font-weight:bold;letter-spacing:1.5px;font-size:12px}article{padding:14px 0;border-bottom:1px solid #dae5df;overflow-wrap:anywhere}summary{cursor:pointer;color:#166534} @media(max-width:800px){.grid{display:block}section{padding:14px}nav{gap:2px}button,select{padding:9px}header small{width:100%}.metrics div{padding:6px}.metrics b{font-size:16px}canvas{aspect-ratio:1.65}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.hero{background:#104d40;color:white;padding:24px 32px;display:flex;justify-content:space-between;align-items:center}.hero .tag{color:#a4efd0}.hero button{color:#124e39}progress{width:100%;accent-color:#15804f}video{aspect-ratio:16/9}#steps:empty{display:none}#heading{margin-bottom:18px}header select{font-weight:bold}summary{padding:8px 0}.metrics{flex-wrap:wrap}.metrics div{min-width:110px} @media(max-width:680px){.pair{display:block}.hero svg{display:none}.hero{padding:20px}header strong{width:100%}header{gap:6px}header button,header select{font-size:14px;padding:9px 6px}}</style>
+<header><strong><i>✳</i> SciPlus</strong><small id=statusLine></small><button class=on onclick="sync().then(()=>{if(user)go(9)})">Dashboard</button><button onclick="queue('logout',{})">Sign out</button><button onclick="sync().then(()=>{if(user)go(6)})">My classroom</button></header>
+<main><div class=row><select aria-label=Module id=subject onchange="m=+this.value;go(s==9?9:2)"><option>Physics</option><option>Chemistry</option></select><span class=tag>GRADES 9–10　 /　 VIRTUAL LAB</span></div><h1 id=heading></h1><nav id=steps></nav><div id=page><section>Enable JavaScript to use SciPlus.</section></div><small>SciPlus　 /　 Explore. Experiment. Understand.　 •　 Classroom pilot • Use fictional data.</small></main>
+<script src="sciguide.js?v=2"></script><script src="tutor.js?v=2"></script><script>if(location.protocol==='http:'&&!['127.0.0.1','localhost'].includes(location.hostname))location.replace('https://'+location.host+location.pathname);</script><script>
+const clips=[["00.mp4", "00.webm", "00.jpg"], ["01.mp4", "01.webm", "01.jpg"], ["02.mp4", "02.webm", "02.jpg"], ["03.mp4", "03.webm", "03.jpg"], ["04.mp4", "04.webm", "04.jpg"], ["10.mp4", "10.webm", "10.jpg"], ["11.mp4", "11.webm", "11.jpg"], ["12.mp4", "12.webm", "12.jpg"], ["13.mp4", "13.webm", "13.jpg"], ["14.mp4", "14.webm", "14.jpg"]],levels=['Beginner','Guided','Intermediate','Advanced','Fast learner'],names=['Bernoulli’s principle','Particle model of matter'],tabs=['Learn','Predict','Experiment','Explain','Assess','Reflect','Classroom','Diagnostic','Practice']
+const el=id=>document.getElementById(id),escapeText=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),btn=(t,f,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+f+'">'+t+'</button>'
+let user=null,events=[],m=0,s=9,playing=true,level=0,chain=Promise.resolve()
+const mine=k=>events.filter(e=>e.u===user&&e.m===m&&e.k===k),last=k=>mine(k).at(-1)?.v
+function loginView(){
+ stopMedia();s=9;user=null;events=[];statusLine.textContent='';document.querySelector('main>.row').style.display='none';document.querySelectorAll('header button').forEach(x=>x.hidden=true)
+ heading.textContent='';steps.innerHTML=''
+ page.innerHTML='<section style="max-width:500px;margin:6vh auto"><div class=tag>SCIPLUS • GRADES 9–10</div><h1>Science lab</h1><p>Sign in to continue your experiments.</p><form id=auth><label>Username<br><input style="width:100%" required id=un autocomplete=username placeholder="Your username"></label><label>Password<br><input style="width:100%" required id=pw type=password minlength=10 autocomplete=current-password></label><label hidden id=codeLabel style="display:none">Class code<br><input id=invite></label><button class=on id=submitBtn>Sign in</button> <button type=button id=switchBtn>New student</button><p id=message role=alert></p></form><small>Use a nickname for this pilot. Your teacher can review your work. Keep your password private.</small></section>'
+ let register=false
+ switchBtn.onclick=()=>{register=!register;codeLabel.hidden=!register;codeLabel.style.display=register?'block':'none';invite.required=register;pw.autocomplete=register?'new-password':'current-password';submitBtn.textContent=register?'Create student account':'Sign in';switchBtn.textContent=register?'Back to sign in':'New student';message.textContent=register?'Choose a nickname and a password with at least 10 characters. Enter the class code from your teacher.':''}
+ auth.onsubmit=async e=>{e.preventDefault();submitBtn.disabled=true;try{await request(register?'register':'login',{name:un.value,password:pw.value,code:invite.value});if(user)go(9)}catch(err){message.textContent=err.message}finally{if(el('submitBtn'))submitBtn.disabled=false}}
+}
+async function request(action,data={}){
+ let result
+ try{let res=await fetch('api.php',{method:'POST',headers:{'Content-Type':'application/json','X-SciPlus':'1'},body:JSON.stringify({action,...data}),cache:'no-store'});result=await res.json()}catch{throw Error('Cannot reach SciPlus. Check your connection and that api.php is in the website folder.')}
+ if(result.error)throw Error(result.error)
+ if(!result.user){loginView();return}
+ user=result.user;events=result.events;statusLine.textContent=user+' • Connected';document.querySelector('main>.row').style.display='flex';document.querySelectorAll('header button').forEach(x=>x.hidden=false)
+}
+function queue(action,data){
+ chain=chain.then(async()=>{try{await request(action,data);if(user&&action=='save'&&['Class','Joined','Assigned','Feedback'].includes(data.k)){if(s==6)room();if(s==9)dashboard()}}catch(err){statusLine.textContent='Update failed';alert(err.message+' Please retry.');if(user)await request('load').then(()=>go(9)).catch(()=>{})}})
+ return chain
+}
+function save(k,v){
+ if(!['Class','Joined'].includes(k))events.push({u:user,m,k,v})
+ statusLine.textContent='Saving…'
+ return queue('save',{user,k,v,m})
+}
+function sync(){return queue('load',{})}
+const params=[[['Throat diameter',2,8,4,.5,'cm'],['Inlet speed',.5,3,1,.5,'m/s'],['Fluid density',800,1200,1000,50,'kg/m³'],['Inlet pressure',100,400,200,10,'kPa']],[['Temperature',-30,200,115,1,'°C'],['Gas volume',1,5,3,.5,'L'],['Gas particles',12,60,36,1,'dots']]]
+let vals=[[4,1,1000,200],[115,3,36]],hint=0
+function sim(){
+ return '<div class=grid><div><section><div class=row style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">'+(m?'Water & steam':'Venturi tube')+'</h2>'+btn(playing?'Ⅱ Pause':'▷ Play',"playing=!playing;this.textContent=playing?'Ⅱ Pause':'▷ Play'")+'</div><canvas width=900 height=450 id=scene aria-label="Animated experiment"></canvas><div class=metrics id=metrics></div><small id=model></small></section>'+guide()+'</div><div><section><h2>Experiment controls</h2>'+params[m].map(([n,min,max,v,step,u],i)=>'<label>'+n+'<output id=o'+i+'></output><input type=range min='+min+' max='+max+' step='+step+' value='+vals[m][i]+' oninput="vals[m]['+i+']=+this.value;measure()"></label>').join('')+'<div class=row>'+btn('Reset','vals[m]=params[m].map(p=>p[3]);go(2)')+'<button id=recordTrial class=on onclick="record()">Record trial</button>'+'</div><div id=notice role=status></div></section><section><h2>Learning path</h2>'+path()+btn('Watch lesson','go(0)')+' '+btn('Explain →','go(3)')+'</section></div></div><section><h2>Trial notebook</h2><div id=book></div></section>'
+}
+let reading,valid
+function measure(){
+ let [d,v,r,p]=vals[m],w=v*(8/d)**2,q=p+r*(v*v-w*w)/2000,gas=d>=100
+ valid=m||q>0
+ params[m].forEach((a,i)=>{el('o'+i).textContent=vals[m][i]+' '+a[5];if(m&&i)document.querySelectorAll('input[type=range]')[i].disabled=!gas})
+ let data=m?[['Phase',d<0?'Ice':gas?'Steam':'Liquid'],['Motion index',((d+273.15)/273.15).toFixed(2)+'×'],['Gas pressure',gas?(r*.001*8.314*(d+273.15)/v).toFixed(1)+' kPa':'—']]:[['Inlet',v+' m/s'],['Throat',w.toFixed(2)+' m/s'],['Static pressure',valid?q.toFixed(1)+' kPa':'Invalid']]
+ metrics.innerHTML=data.map(([k,x])=>'<div><small>'+k+'</small><b>'+x+'</b></div>').join('')
+ model.textContent=m?'Illustrative water phases at 1 atm. Boundaries show the new phase. Motion index = T / 273.15 K. Separate ideal gas calculation uses PV = nRT with 0.001 mol per dot. Phase thresholds ignore gas settings and latent heat.':valid?'Ideal steady, incompressible flow at equal height. Inlet diameter 8 cm. A₁v₁ = A₂v₂ • P + ½ρv² = constant. Real liquids may cavitate at low pressure.':'Absolute pressure would be zero or negative. Widen the throat or lower inlet speed.'
+ reading=params[m].slice(0,m&&!gas?1:undefined).map((a,i)=>a[0]+' '+vals[m][i]+a[5]).join(' · ')+' → '+data.map(a=>a.join(' ')).join(' · ')
+ notice.textContent=valid?'':'Adjust the flow settings before recording.';el('recordTrial').disabled=!valid
+ draw(0)
+}
+function record(){if(!valid)return;save('Trial',reading);notice.textContent='Trial added • Check connection status';notebook()}
+function notebook(){book.innerHTML=mine('Trial').slice(-5).reverse().map(e=>'<article>'+escapeText(e.v)+'</article>').join('')||'Record two settings to compare your results.'}
+let dots=Array.from({length:100},(_,i)=>[Math.random()*900,Math.random(),Math.random()*6.28]),prev=0
+function draw(dt){
+ if(s!=2)return
+ let c=scene.getContext('2d'),[d,v,r,p]=vals[m],tau=Math.PI*2
+ c.fillStyle='#082f34';c.fillRect(0,0,900,450)
+ function label(t,x,y){c.font='bold 23px Arial';c.fillStyle='#d3fae8';c.fillText(t,x,y)}
+ function circle(x,y,size,color){c.beginPath();c.arc(x,y,size,0,tau);c.fillStyle=color;c.fill()}
+ for(let x=10;x<900;x+=24)for(let y=12;y<450;y+=24)circle(x,y,1,'#235155')
+ if(!m){
+ let radius=x=>100-(100-12.5*d)*(1+Math.cos(Math.PI*Math.min(1,Math.max(0,(Math.abs(x-450)-90)/200))))/2
+ label('INLET   →',32,51);label('THROAT',402,51);label('OUTLET   →',730,51)
+ c.beginPath();for(let x=0;x<=900;x++)c.lineTo(x,190-radius(x));for(let x=900;x>=0;x--)c.lineTo(x,190+radius(x))
+ c.closePath();c.fillStyle='#125977';c.fill();c.strokeStyle='#8adcfa';c.lineWidth=4;c.stroke()
+ if(!valid){label('Adjust the flow settings',320,390);return}
+ dots.forEach((a,i)=>{a[0]=(a[0]+dt*v*54*(100/radius(a[0]))**2)%900;circle(a[0],190+(a[1]-.5)*1.8*radius(a[0]),i%7?4:6,i%7?'#8de2ff':'#ffdb80')})
+ for(let j=0;j<2;j++){c.strokeStyle=j?'#81efbb':'#ffdb80';c.beginPath()
+ for(let x=0;x<=900;x++){let speed=v*(100/radius(x))**2;c.lineTo(x,387-60*(j?(p+r*(v*v-speed*speed)/2000)/p:speed/(v*(8/d)**2)))}c.stroke()}
+ label('● Speed',150,429);label('● Pressure',540,429);c.fillStyle='#ffdb80';c.fillText('●',150,429);c.fillStyle='#81efbb';c.fillText('●',540,429)
+ }else{
+ let gas=d>=100,width=gas?145*v:560,left=450-width/2
+ label(d+' °C',30,45);label(gas?'GAS':d<0?'SOLID':'LIQUID',735,45)
+ c.strokeStyle='#91c9c3';c.lineWidth=6;c.strokeRect(left,73,width,315)
+ for(let i=0;i<(gas?r:36);i++){
+ let a=dots[i];a[2]+=dt*Math.sqrt((d+273)/273)*(gas?1:3)
+ let x=270+i%9*45,y=210+Math.floor(i/9)*43
+ if(gas){x=450+(width/2-15)*Math.sin(a[2]+i);y=230+140*Math.cos(a[2]*1.31+i*9)}
+ else if(d>=0){x=450+208*Math.sin(a[2]*.18+i*7);y=291+76*Math.cos(a[2]*.38+i*3)}
+ else{x+=3*Math.sin(a[2]);y+=3*Math.cos(a[2])}
+ circle(x,y,14,'#1b9e93');circle(x-2,y-3,11,'#83f1ce');circle(x-5,y-6,3,'white')
+ }label('Ice   < 0 °C                Liquid                  Steam   ≥ 100 °C',150,431)
+ }}
+function frame(t){if(playing&&s==2)draw(Math.min(.04,(t-prev)/1000));prev=t;requestAnimationFrame(frame)}
+const hints=[['Follow one yellow dot. Where does it move fastest?','Compare the throat diameter with the 8 cm inlet. How does area change?','Use v₂ = v₁(8/d)². If kinetic energy rises, what happens to static pressure?'],['Cool the sample below 0 °C. Do neighbours change?','Compare 20 °C and 120 °C. Which sample fills the vessel?','For gas at fixed temperature and count, compare 2 L and 4 L using P = nRT/V.']]
+function guide(){return tutorPanel()+'<section><h2>SciGuide • Ask a science question</h2><p>Type a short question in English. A classifier matches it to a prepared hint. Check the suggested topic before using it.</p><form onsubmit="event.preventDefault();routeQuestion()"><label>Your question<input id=scienceQuestion style="display:block;width:100%" maxlength=250 required placeholder="Why did the gauge reading fall?"></label><button class=on>Find a hint</button></form><div class=info id=topicResult role=status>Questions stay in this browser.</div></section><section><h2>✳ SciGuide <small>　 Guided prompts</small></h2><p id=promptText>'+hints[m][hint]+'</p>'+btn('Next hint','hint=(hint+1)%3;promptText.textContent=hints[m][hint]')+'<details><summary>اردو میں مدد</summary><p dir=rtl lang=ur>'+(m?'درجہ حرارت بڑھائیں۔ ذرات کی حرکت میں کیا تبدیلی آتی ہے؟':'نالی کو تنگ کریں۔ پانی کی رفتار اور دباؤ میں کیا فرق آتا ہے؟')+'</p></details></section>'}
+function path(){return '<p>'+(last('Diagnostic')==null?'Find your starting video.':levels[Math.min(4,last('Diagnostic'))]+' • Diagnostic '+last('Diagnostic')+'/5')+'</p>'+btn('Take diagnostic','go(7)')+'<p>Latest assessment　<b>'+(last('Assess')??'—')+'/5</b></p>'}
+const bank=[[
+'Which unit measures pressure?|Pa|m/s','A smaller diameter means…|Less area|More area','Steady incompressible flow conserves…|Volume per second|Speed everywhere','At fixed flow, a narrower section has…|Higher speed|Lower speed','In an ideal horizontal tube, greater speed means…|Lower static pressure|Higher static pressure',
+'Halve diameter. Area becomes…|One quarter|One half','Double area at fixed flow. Speed becomes…|Half|Double','What is 1 kPa?|1000 Pa|100 Pa','Which is kinetic energy per volume?|½ρv²|ρgh','Which term cancels at equal height?|ρgh|P','A wider section slows ideal flow. Static pressure…|Rises|Falls','With fixed speeds, doubling density makes pressure drop…|Double|Halve','Two equal sections at equal height have…|Equal ideal pressures|Unequal ideal pressures','Which device uses a constriction?|Venturi meter|Thermometer','At constant speed, doubling area gives…|Twice the flow rate|Half the flow rate',
+'A hose nozzle halves diameter at fixed flow. Speed becomes…|Four times as high|Twice as high','Water speeds up from 1 to 3 m/s horizontally. Ideal pressure falls by…|4 kPa|8 kPa','A Venturi throat has one third the inlet area. At 2 m/s inlet the throat speed is…|6 m/s|3 m/s','An ideal diffuser slows flow at equal height. Static pressure…|Rises|Falls','Double both speeds. The ideal horizontal pressure drop becomes…|Four times as large|Twice as large'
+],[
+'Which state has a fixed shape?|Solid|Gas','What is melting?|Solid to liquid|Liquid to gas','Which fills its container?|Gas|Ice','Heating usually increases average kinetic energy within a phase. True?|Yes|No','Gas pressure comes from…|Wall collisions|Particle colour',
+'Ice particles…|Vibrate|Remain motionless','Can liquid neighbours change?|Yes|No','Steam becoming droplets is…|Condensation|Freezing','At 1 atm water boils near…|100 °C|50 °C','At 1 atm ice melts near…|0 °C|100 °C','Use which scale in PV = nRT?|Kelvin|Celsius','Pressure at fixed n,T when volume halves…|Doubles|Halves','At fixed V,T, double gas amount. Pressure…|Doubles|Halves','During melting at fixed pressure, temperature can…|Stay constant|Only increase','Gas particles are typically…|Far apart|Locked together',
+'A sealed syringe of air halves in volume at constant T. Pressure…|Doubles|Halves','Droplets appear on a cold glass. What happened to water vapour?|Condensation|Melting','Heat a flexible balloon at fixed pressure without leaks. Volume…|Increases|Decreases','Heat a sealed rigid tank of ideal gas from 300 to 450 K. Pressure becomes…|1.5 times as high|3 times as high','Ice melts without warming. Energy changes…|Molecular arrangement|Molecule count'
+]]
+function quiz(){
+ let start=s==7?0:s==8?5:15,n=s==8?10:5
+ return '<section><h2>'+tabs[s]+'</h2><form onsubmit="grade(event,'+n+')">'+bank[m].slice(start,start+n).map((q,i)=>{let [t,a,b]=q.split('|'),answers=[a,b];if(Math.random()<.5)answers.reverse();return '<article>'+(i+1)+'. '+t+answers.map(x=>'<label><input required type=radio name=q'+i+' value='+Number(x==a)+'> '+x+'</label>').join('')+'</article>'}).join('')+'<br><button class=on>Check answers</button></form></section>'
+}
+function grade(e,n){e.preventDefault();let a=[...new FormData(e.target).values()].map(Number),score=a.reduce((x,y)=>x+y);save(tabs[s],score);let next=s==7?0:s==8?4:5
+ page.innerHTML='<section><h2>'+score+' / '+n+'</h2><p>'+(score==n?'All correct.':'Review questions '+a.flatMap((x,i)=>x?[]:[i+1]).join(', '))+'</p>'+(s==7?'<p>Recommended video • '+levels[Math.min(score,4)]+'</p>':'')+btn('Continue to '+tabs[next],'go('+next+')',true)+' '+btn('Try again','go(s)')+'</section>'+guide();scrollTo(0,0)}
+function go(i){stopMedia();scrollTo(0,0);s=i;if(i==9){dashboard();return}hint=0;heading.textContent=i==6?'My classroom':names[m];steps.innerHTML=tabs.slice(0,6).map((t,j)=>btn((j+1)+'　'+t,'go('+j+')',j==s)).join('')
+ if(i==2){page.innerHTML=sim();measure();notebook()}
+ else if(i==6)room()
+ else if(i==0){level=Math.min(4,last('Diagnostic')??0);videoPage()}
+ else if([4,7,8].includes(i))page.innerHTML=quiz()
+ else{let q=i==1?(m?'What will change as ice warms to steam?':'What happens to speed and pressure if you halve the throat diameter?'):i==3?'Use two trials to explain the relationship you observed.':(m?'Exit ticket • Why do droplets form on a cold bottle?':'Exit ticket • Why does water speed up in a narrow nozzle?')+' What changed in your thinking?'
+ page.innerHTML='<section><h2>'+q+'</h2><p>'+(i===3?(mine('Trial').slice(-2).map((e,n)=>'<b>Trial '+(n+1)+'</b> '+escapeText(e.v)).join('<br>')+(mine('Trial').length<2?'<br>Record two trials in Experiment to compare them.':'')):escapeText(last('Trial')))+'</p><textarea aria-label="Your response" id=response>'+escapeText(last(tabs[i]))+'</textarea>'+btn('Save & continue','if(response.value.trim()){save(tabs[s],response.value);go('+ (i==5?6:i==3?8:2)+')}else response.focus()',true)+'</section>'+guide()}
+ scrollTo(0,0)}
+const staff=()=>user==='teacher'
+function openModule(j,i){subject.selectedIndex=m=j;go(i)}
+function getScore(u,j,k){return events.filter(e=>e.u==u&&e.m==j&&e.k==k).at(-1)?.v}
+function membersOf(code){return [...new Set(events.filter(e=>e.k=='Joined'&&e.v===code).map(e=>e.u))]}
+function art(j){
+return '<svg aria-hidden="true" viewBox="0 0 300 125" width="100%" style="display:block;border-radius:14px;background:'+(j?'#fff2de':'#def3fa')+'">'+(j?
+'<g stroke="#984716" stroke-width="4" stroke-linejoin="round"><path fill="#fffdf5" d="M124 16h52v10h-9v26l36 48q4 10-8 10h-90q-12 0-8-10l36-48V26h-9z"/><path fill="#ffae4a" stroke="none" d="M123 71q16-10 28-2t27 2l24 32q0 5-9 5h-86q-10 0-6-6z"/></g>'+[[140,85],[169,96],[156,54],[144,39],[192,28],[204,45],[112,54]].map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(4+i%3)+'" fill="'+(i<2?'white':'#ec8b30')+'"/>').join(''):
+'<path fill="#76cfe9" stroke="#155575" stroke-width="3" d="M-2 21H55Q80 21 110 45H190Q220 21 245 21H302V104H245Q220 104 190 80H110Q80 104 55 104H-2Z"/>'+[0,1,2].map(i=>'<path stroke="#096589" fill="none" stroke-width="2" d="M5 '+(40+i*22)+'Q65 '+(40+i*22)+' 110 '+(53+i*9)+'H190Q240 '+(40+i*22)+' 295 '+(40+i*22)+'"/>').join('')+'<path fill="white" d="M128 58h36v-6l13 10-13 10v-6h-36z"/>'+[32,75,211,265].map(x=>'<circle cx="'+x+'" cy="62" r="5" fill="white"/>').join(''))+'</svg>'}
+function dashboard(){
+ s=9;steps.innerHTML='';heading.textContent=staff()?(user=='Admin'?'School overview':'Teacher dashboard'):'Student dashboard'
+ let classes=events.filter(e=>e.k=='Class'&&(user=='Admin'||(staff()?e.u==user:membersOf(e.v.code).includes(user))))
+ let learners=[...new Set(classes.flatMap(c=>membersOf(c.v.code)))]
+ let latest=classes.flatMap(c=>[0,1].map(j=>events.filter(e=>e.k=='Assigned'&&e.v==c.v.code&&e.m==j).at(-1))).filter(Boolean)
+ let scores=learners.map(n=>getScore(n,m,'Assess')).filter(n=>n!=null)
+ let cards=names.map((title,j)=>{
+ let get=k=>getScore(user,j,k),diagnostic=get('Diagnostic'),score=get('Assess'),next=['Watch','Predict','Trial','Explain','Assess','Reflect'].findIndex(k=>get(k)==null),done=['Watch','Predict','Trial','Explain','Assess','Reflect'].filter(k=>get(k)!=null).length
+ return '<section>'+art(j)+'<p class=tag style="margin-top:16px">'+(j?'CHEMISTRY':'PHYSICS')+'　 •　 5 VIDEOS</p><h2>'+title+'</h2><progress max=6 value='+done+'></progress><p>'+done+' of 6 steps　 •　 '+(score==null?'No score yet':score+'/5 on assessment')+'</p><p>'+(diagnostic==null?'Start with a short diagnostic.':'Recommended • '+levels[Math.min(4,diagnostic)])+'</p><div class=row>'+btn('Watch videos','openModule('+j+',0)',true)+btn('Open lab','openModule('+j+',2)')+btn(diagnostic==null?'Diagnostic':next<0?'Review':tabs[next],'openModule('+j+','+(diagnostic==null?7:Math.max(0,next))+')')+'</div></section>'
+ }).join('')
+ let side='<section><h2>Assignments</h2>'+ (latest.map(e=>'<article>'+names[e.m]+'<p><small>Class '+escapeText(e.v)+'</small></p>'+btn('Open lesson','openModule('+e.m+',7)')+'</article>').join('')||'<p>No lessons assigned yet.</p>')+btn('Join or view class','go(6)')+'</section>'
+ let feedbackList=events.filter(e=>e.k=='Feedback'&&e.v.name==user).slice(-4).reverse()
+ side+='<section><h2>Teacher feedback</h2>'+(feedbackList.map(e=>'<article><small>'+names[e.m]+' • '+escapeText(e.u)+'</small><p>'+escapeText(e.v.text)+'</p></article>').join('')||'Your feedback will appear here.')+'</section>'
+ let achievements=[['First trial','Trial'],['Reflection written','Reflect'],['Full marks','Assess']].filter(([a,k])=>events.some(e=>e.u==user&&e.k==k&&(k!='Assess'||e.v==5)))
+ let banner='<section class=hero><div><span class=tag>SCIPLUS　 /　 GRADES 9–10</span><h1>Welcome, '+escapeText(user)+'</h1><p>'+(staff()?'Manage lessons and check how your learners are doing.':'Explore a concept, try an experiment and explain what changed.')+'</p>'+btn(staff()?'Manage classes →':'My classroom →','go(6)')+'</div><svg width="230" height="160" viewBox="-116 -80 232 160" aria-hidden="true">'+[0,55,-55].map((a,i)=>'<g transform="rotate('+a+')"><ellipse rx="89" ry="30" fill="none" stroke="#8bdbc1" stroke-width="2"/><circle cx="89" r="7" fill="#ffda7c"/></g>').join('')+'<circle r="16" fill="#9af0b4"/></svg></section>'
+ if(!staff()){page.innerHTML=banner+'<div class=grid><div><h2>My learning</h2><div class=pair>'+cards+'</div><section><h2>Achievements</h2>'+(achievements.map(a=>'★ '+a[0]).join('　 •　 ')||'Record a trial to earn your first badge.')+'</section></div><div>'+side+'</div></div>';return}
+ let rows=learners.map((n,i)=>{
+ let get=k=>getScore(n,m,k),score=get('Assess'),diag=get('Diagnostic'),trials=events.filter(e=>e.u==n&&e.m==m&&e.k=='Trial')
+ return '<article><details><summary><b>'+escapeText(n)+'</b>　'+(score==null?'Awaiting assessment':score+'/5 • '+(score<3?'Review together':score<5?'Practise':'Extend'))+'</summary><div class=info>Diagnostic '+(diag??'—')+'/5　 •　 Practice '+(get('Practice')??'—')+'/10　 •　 '+trials.length+' trials</div><p>'+ (score==null?'Ask the learner to complete the assessment.':score<3?(m?'Compare ice and steam with the guided clip.':'Compare two throat widths at a fixed inlet speed.'):score<5?'Ask for a second trial and an explanation.':'Invite a real-life application of the model.')+'</p>'+['Predict','Trial','Explain','Reflect'].map(k=>'<p><b>'+k+'</b>　'+escapeText(get(k)??'—')+'</p>').join('')+'<textarea id=fb'+i+' placeholder="Feedback for '+escapeText(n)+'"></textarea>'+btn('Save feedback','sendNote('+i+')')+'<span id=sent'+i+' role=status></span></details></article>'
+ }).join('')
+ window.sendNote=i=>{let name=learners[i],code=classes.find(c=>membersOf(c.v.code).includes(name)).v.code,text=el('fb'+i).value.trim();if(text){save('Feedback',{code,name,text});el('fb'+i).value='';el('sent'+i).textContent=' Sending…'}}
+ page.innerHTML=banner+'<div class=row><h2>'+names[m]+'</h2>'+btn('Refresh','sync().then(dashboard)')+'</div><div class=metrics>'+[['Classes',classes.length],['Learners',learners.length],['Mean score',scores.length?Math.round(20*scores.reduce((a,b)=>a+b)/scores.length)+'%':'—'],['Below 3/5',scores.filter(v=>v<3).length]].map(([t,v])=>'<div style="background:white">'+t+'<b>'+v+'</b></div>').join('')+'</div><div class=grid><section><h2>Student progress</h2><small>Latest results for this subject across your classes. Select a learner for details.</small>'+(rows||'<p>Create a classroom and share the code with a student profile to see results.</p>')+'</section><div><section><h2>My classes</h2>'+classes.map(c=>'<article>'+escapeText(c.v.grade)+' • '+escapeText(c.v.code)+'<p>'+membersOf(c.v.code).length+' joined</p>'+btn(latest.some(e=>e.v==c.v.code&&e.m==m)?'Assigned ✓':'Assign this lesson',"save('Assigned','"+c.v.code+"');dashboard()")+'</article>').join('')+btn('Manage classes','go(6)')+'</section><section><h2>Lesson resources</h2>'+btn('Preview 5 videos','go(0)')+' '+btn('Open lab','go(2)')+'</section></div></div>'
+}
+let link='',timer=0,watch=false
+function stopMedia(){clearInterval(timer);if(link)URL.revokeObjectURL(link);link=''}
+function credit(){if(!watch){watch=true;save('Watch',level)}}
+function videoPage(){
+ stopMedia();watch=false
+ page.innerHTML='<div class=grid><section><h2>'+levels[level]+' • '+(15-level)+' seconds</h2><div id=viewer></div><p id=playMsg role=status></p><div class=row>'+btn('Play as animation','animateClip()')+btn('Retry video','videoPage()')+'</div><p>Silent lesson with on-screen captions.</p>'+btn('Make a prediction →','go(1)',true)+'</section><section><h2>Choose a video</h2>'+levels.map((x,i)=>'<p>'+btn((i+1)+'　'+x,'level='+i+';videoPage()',level==i)+'</p>').join('')+path()+'</section></div>'
+ media(0)
+}
+function media(i){
+ stopMedia()
+ const box=el('viewer'),v=document.createElement('video'),files=clips[m*5+level]
+ box.replaceChildren(v);v.controls=true;v.playsInline=true;v.preload='auto';v.muted=true
+ const fail=()=>{if(!v.isConnected)return;i?animateClip():media(1)}
+ v.onerror=fail;v.onended=credit;v.onloadeddata=()=>{if(v.isConnected)el('playMsg').textContent='Ready • Press play to start.'}
+ v.onplaying=()=>{if(v.isConnected)el('playMsg').textContent='Playing • '+levels[level]}
+ try{v.src=files[i];v.load()}catch{fail()}
+}
+function animateClip(){
+ stopMedia()
+ const count=(15-level)*4,idx=m*5+level
+ el('viewer').innerHTML='<div id=strip style="aspect-ratio:16/9;background-size:800% 800%;border-radius:12px"></div><div class=row><button id=toggle>Pause</button><input style="flex:1;min-width:80px" aria-label="Lesson position" id=scrub type=range min=0 max='+(count-1)+' value=0><span id=seconds></span></div>'
+ const strip=el('strip'),bar=el('scrub'),button=el('toggle')
+ strip.style.backgroundImage='url('+clips[idx][2]+')'
+ el('playMsg').textContent='Animation mode • Same lesson frames'
+ let f=0,running=true
+ function paint(){bar.value=f;strip.style.backgroundPosition=(f%8*100/7)+'% '+(Math.floor(f/8)*100/7)+'%';el('seconds').textContent=Math.floor(f/4)+'s'}
+ bar.oninput=()=>{f=+bar.value;paint()}
+ button.onclick=()=>{if(f>=count-1)f=0;running=!running;button.textContent=running?'Pause':'Play';paint()}
+ paint();timer=setInterval(()=>{if(!running)return;if(f==count-1){running=false;button.textContent='Replay';credit()}else {f++;paint()}},250)
+}
+function room(){
+ let staff=user==='teacher',admin=user=='Admin',classes=events.filter(e=>e.k=='Class'&&(admin||e.u==user||events.some(j=>j.u==user&&j.k=='Joined'&&j.v==e.v.code)))
+ page.innerHTML='<section><h2>SciPlus • '+user+'</h2>'+ (admin?'School overview • '+events.length+' saved entries':staff?'<select id=year><option>Grade 10</option><option>Grade 9</option></select> '+btn('Create classroom',"save('Class',{grade:year.value});room()",true):'<input placeholder="Class code" id=code> '+btn('Join class','joinRoom()',true)+'<p id=errorMsg></p>'+path())+' '+btn('Refresh','sync().then(room)')+'</section>'
+ classes.forEach(e=>{
+ let key=e.v.code,members=[...new Set(events.filter(j=>j.k=='Joined'&&j.v==key).map(j=>j.u))]
+ let assignment=events.filter(j=>j.k=='Assigned'&&j.v==key&&j.m==m).at(-1)
+ page.innerHTML+='<section><h2>'+escapeText(e.v.grade)+'　•　Code '+escapeText(key)+'</h2><p>'+members.length+' learners　 /　'+(assignment?'Assigned • '+names[assignment.m]:'No assignment yet')+'</p>'+(staff?btn('Assign '+names[m],"save('Assigned','"+key+"');room()"):assignment?btn('Start lesson','subject.selectedIndex=m='+assignment.m+';go(7)',true):'')+(staff?members:[user]).map((name,i)=>{
+ let history=events.filter(j=>j.m==m&&j.u==name&&['Diagnostic','Trial','Predict','Explain','Practice','Assess','Reflect'].includes(j.k)),id='note'+key+i
+ return '<article><h2>'+escapeText(name)+' • '+names[m]+'</h2>'+history.slice(-12).map(j=>'<p><b>'+j.k+'</b>　'+escapeText(j.v)+'</p>').join('')+events.filter(j=>j.k=='Feedback'&&j.v.code==key&&j.v.name==name&&j.m==m).map(j=>'<div class=info>'+escapeText(j.u)+' • '+escapeText(j.v.text)+'</div>').join('')+(staff?'<textarea placeholder="Teacher feedback" id='+id+'></textarea>'+btn('Save feedback',"feedback('"+id+"','"+key+"',"+i+")"):'')+'</article>'
+ }).join('')+'</section>'})
+}
+function feedback(id,code,i){let name=[...new Set(events.filter(j=>j.k=='Joined'&&j.v==code).map(j=>j.u))][i];if(el(id).value.trim()){save('Feedback',{code,name,text:el(id).value});room()}}
+function joinRoom(){save('Joined',code.value.trim().toLowerCase())}
+loginView();request('load').then(()=>{if(user)go(9)}).catch(e=>message.textContent=e.message);requestAnimationFrame(frame)
+</script></html>

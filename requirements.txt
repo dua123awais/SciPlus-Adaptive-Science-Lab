@@ -1,0 +1,5 @@
+# System requirements only. No pip or Composer installation needed.
+# PHP 8.2+ with PDO MySQL, JSON and sessions
+# MySQL 8 or MariaDB 10.6+ with InnoDB
+# Modern browser with JavaScript and cookies enabled
+# Python 3.9+ standard library for training and evaluation

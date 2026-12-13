@@ -1,0 +1,6 @@
+config.php
+.env*
+*.zip
+*.sql
+*.log
+*.db

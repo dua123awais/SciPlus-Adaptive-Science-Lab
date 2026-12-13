@@ -1,0 +1,37 @@
+question,expected,keyword,naive_bayes
+How fast is water at the throat,flow,other,flow
+What happens to velocity when area doubles,flow,flow,flow
+Why does the jet leave a hose quickly,flow,other,flow
+Can I work out speed from diameter,flow,flow,flow
+Does narrowing the tube alter the rate of flow,flow,flow,flow
+Will the stream move more slowly in a wider section,flow,other,flow
+Where will static pressure be highest,pressure,pressure,pressure
+Why did the gauge reading fall,pressure,other,pressure
+Can Bernoulli explain suction,pressure,pressure,pressure
+How many kPa are lost at the throat,pressure,pressure,pressure
+What happens to the gauge when water moves faster,pressure,flow,flow
+Why is there less push on the walls,pressure,other,pressure
+Why did droplets appear on my cold bottle,phase,other,phase
+When does steam become water again,phase,phase,phase
+At what temperature will ice melt,phase,phase,phase
+How do I turn a liquid into a solid,phase,other,phase
+Why is the thermometer steady during boiling,phase,phase,phase
+What makes a puddle disappear,phase,other,phase
+How is the spacing of gas molecules different,motion,other,motion
+Can molecules slide around in liquids,motion,other,motion
+What does warming do to particle motion,motion,motion,motion
+Are particles in ice completely still,motion,other,motion
+What is the arrangement in a crystal,motion,other,other
+Do the dots speed up as they get hotter,motion,flow,flow
+What happens to air if I squeeze the syringe,gas,gas,gas
+How does halving the volume affect pressure,gas,other,gas
+Why does a hot balloon get bigger,gas,gas,gas
+Do I need kelvin in the ideal gas equation,gas,gas,gas
+What happens to pressure in a heated sealed tank,gas,pressure,gas
+What happens when I push down the plunger,gas,other,phase
+Where can I see my score,other,other,other
+The lesson video will not play,other,other,other
+Can I change my password,other,other,other
+How do I join another classroom,other,other,other
+What is the capital of Pakistan,other,other,other
+Does air pressure affect my ears on a plane,other,pressure,gas
