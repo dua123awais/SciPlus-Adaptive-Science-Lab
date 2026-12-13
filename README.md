@@ -64,11 +64,13 @@ A fresh local installation with PHP 8.4, MariaDB 11.8 and Chromium passed teache
 
 ## Team contributions and credits
 
-| Team member | Completed according to team | Planned |
-|---|---|---|
-| Dua Awais | Built the application and prepared the repository files with AI assistance | Prepare the presentation |
-| Asim Farooq | — | Upload the project to GitHub and verify the public repository |
-| Khazima Gul | — | Produce the YouTube demonstration |
+| Team Member | Contribution |
+|---|---|
+| Dua Awais | Project conceptualization, application design and development, AI integration, virtual simulations, adaptive learning mechanisms, database management, testing, quantitative evaluation, website deployment, GitHub repository management, documentation and presentation preparation. |
+| Asim Farooq | Joint production of the YouTube project demonstration video. |
+| Khazima Gul | Joint production of the YouTube project demonstration video. |
+
+### Tools and credits
  
 Every team member must speak in the video and understand the implementation. Update this record once the remaining tasks are completed.
 
