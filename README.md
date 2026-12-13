@@ -71,8 +71,6 @@ A fresh local installation with PHP 8.4, MariaDB 11.8 and Chromium passed teache
 | Khazima Gul | Joint production of the YouTube project demonstration video. |
 
 ### Tools and credits
- 
-Every team member must speak in the video and understand the implementation. Update this record once the remaining tasks are completed.
 
 OpenAI ChatGPT and Codex assisted with software development, the classifier, synthetic questions, evaluation, documentation, media and testing. The science simulations use the continuity equation, Bernoulli’s equation and ideal gas law. The clips were rendered using Python, Pillow and FFmpeg with DejaVu Sans. The application uses PHP, PDO and MySQL-compatible storage. No external student dataset or pretrained language model was used for the classifier.
 
