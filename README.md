@@ -9,7 +9,21 @@ SciPlus is an AI-powered adaptive virtual science laboratory designed for studen
 
 The project uses two custom browser simulations. The Venturi tube assumes steady, ideal incompressible flow at equal elevation. The water model illustrates phase changes at atmospheric pressure. A separate ideal gas calculation uses PV = nRT. The particle motion is illustrative.
 
-Each module has 5 diagnostic items, 10 practice items, 5 independent questions and 5 silent clips. The diagnostic counts correct answers and selects video index min(score, 4). Scores 0, 1, 2, 3 and 4–5 map to Beginner, Guided, Intermediate, Advanced and Fast learner. Students can override the recommendation. This is a fixed rule. The trained SciGuide classifier described below handles free-text questions separately.
+Each module has 5 diagnostic items, 10 practice items, 5 independent questions and 5 distinct narrated lessons. The diagnostic counts correct answers and selects video index min(score, 4). Scores 0, 1, 2, 3 and 4–5 map to Beginner, Guided, Intermediate, Advanced and Fast learner. Students can override the recommendation. This is a fixed rule. The trained SciGuide classifier described below handles free-text questions separately.
+
+## Narrated science lessons
+
+Each subject includes five different 30–34 second lessons. The diagnostic recommends a starting level. Students can switch levels in **Learn**, play a captioned video with English synthetic narration, open **Read transcript**, or use **Read illustrated lesson** to move through six steps at their own pace.
+
+| Level | Physics | Chemistry |
+| --- | --- | --- |
+| Beginner | The garden hose (30 s) | One substance, three states (30 s) |
+| Guided | Follow the gold dot (30 s) | Where can particles move? (30 s) |
+| Intermediate | Read the pressure gauges (30 s) | The heating curve (33 s) |
+| Advanced | From diameter to pressure (34 s) | Where does the energy go? (31 s) |
+| Fast learner | Design a flow meter (32 s) | How a refrigerator moves heat (32 s) |
+
+For an existing installation, first back up the site privately. Copy the 40 lesson media files from `public/` (10 MP4s, 10 WebMs, 10 covers and 10 illustrated sheets) and then replace `index.html`. Keep the existing API, tutor scripts, private configuration and database. Refresh the browser and check both subjects. The video update does not change the classifier or its test results.
 
 ## Installation
 
@@ -23,7 +37,7 @@ Each module has 5 diagnostic items, 10 practice items, 5 independent questions a
 
 - public/index.html contains the dashboards, simulation equations, adaptive rules and question banks.
 - public/api.php handles sessions, registration, database tables and saved work.
-- The first digit of each media file indicates Physics (0) or Chemistry (1). The second is the level index. MP4 and WebM provide video playback. JPEG sheets provide fallback frames.
+- The first digit of each media file indicates Physics (0) or Chemistry (1). The second is the level index. MP4 and WebM provide video playback. Each JPG cover has a matching -steps.jpg sheet for illustrated reading.
 
 ## AI approach and evaluation
 
@@ -83,7 +97,7 @@ The 86.1% result applies only to the original classifier. The retrieval rules, m
 
 Chrome documentation: https://developer.chrome.com/docs/ai/prompt-api and https://developer.chrome.com/docs/ai/get-started
 
-For the existing SciPlus installation, back up index.html and any previous sciguide.js or tutor.js privately. Copy only public/sciguide.js, public/tutor.js and then public/index.html into htdocs. Keep the existing api.php, config.php and media. Refresh with Ctrl+F5. Never publish the private server configuration.
+
 ## Application Features and User Access Guide
 
 ### Live Application
@@ -259,4 +273,4 @@ with the instructor upon request.
 ## Demo checks
 The December update shows the last two trials during Explain, disables invalid trial recording and omits inactive gas controls from new liquid and ice readings. It skips misconception flags for several common negations and declines selected unrelated topics. These are limited language rules. They do not establish correctness, and other false positives or missed misconceptions are possible. The classifier evaluation is unchanged. Model preparation and response generation have separate timeout limits. Real on-device generation still needs verification on supported hardware.
 
-To update an existing installation, back up the three frontend files privately, then replace sciguide.js, tutor.js and index.html together. Leave the private configuration, database, API and media unchanged.
+
